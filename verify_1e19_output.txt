@@ -1,0 +1,2 @@
+rows 2603 unique 2603 bad 0 coprime 0 max w 9989731355397939873 all<=1e19 True
+min gcd 8

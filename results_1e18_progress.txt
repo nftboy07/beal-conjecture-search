@@ -1,0 +1,22 @@
+progress 0/1036002 (0%) sols=0 elapsed=0s
+progress 51800/1036002 (5%) sols=703 elapsed=77s
+progress 103600/1036002 (10%) sols=962 elapsed=160s
+progress 155400/1036002 (15%) sols=1133 elapsed=243s
+progress 207200/1036002 (20%) sols=1278 elapsed=334s
+progress 259000/1036002 (25%) sols=1373 elapsed=427s
+progress 310800/1036002 (30%) sols=1458 elapsed=516s
+progress 362600/1036002 (35%) sols=1535 elapsed=599s
+progress 414400/1036002 (40%) sols=1584 elapsed=677s
+progress 466200/1036002 (45%) sols=1630 elapsed=748s
+progress 518000/1036002 (50%) sols=1684 elapsed=811s
+progress 569800/1036002 (55%) sols=1713 elapsed=864s
+progress 621600/1036002 (60%) sols=1740 elapsed=909s
+progress 673400/1036002 (65%) sols=1759 elapsed=947s
+progress 725200/1036002 (70%) sols=1777 elapsed=974s
+progress 777000/1036002 (75%) sols=1783 elapsed=992s
+progress 828800/1036002 (80%) sols=1787 elapsed=1000s
+progress 880600/1036002 (85%) sols=1787 elapsed=1003s
+progress 932400/1036002 (90%) sols=1787 elapsed=1005s
+progress 984200/1036002 (95%) sols=1787 elapsed=1006s
+progress 1036000/1036002 (100%) sols=1787 elapsed=1007s
+=== 1e18 finished Tue Dec  8 03:06:33 IST 2026 ===

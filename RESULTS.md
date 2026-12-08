@@ -1,0 +1,92 @@
+# Beal Search Results
+
+Timezone: Asia/Calcutta (IST). All runs on this Linux box, reproducible via `./beal_search N`.
+
+## Tooling certificate (independent reproduction of published counts)
+
+Source of published numbers: Jarosz/1kwas, isitsolved iis:2611.00198 §3 (2026).
+
+| N | \|P\| (ours) | sols (ours) | coprime | time (C) | published \|P\| / sols | match |
+|---|-------------|-------------|---------|----------|------------------------|-------|
+| 10^9  | 1260    | 68    | 0 | 0.01s    | — / 68     | YES |
+| 10^11 | 5401    | 142   | 0 | 0.15s    | — / 142    | YES |
+| 10^15 | 106776  | 599   | 0 | 103.55s  | 106776 / 599  | YES |
+| 10^16 | 227236  | 858   | 0 | 590.09s  | 227236 / 858  | YES |
+| 10^17 | 484737  | 1251  | 0 | 3495.55s | 484737 / 1251 | YES |
+| 10^18 | (running / pending) | | | | 1036002 / 1787 | — |
+
+**Computed (not a mathematical proof of Beal):** independently verified on this box —
+no Beal counterexample (coprime perfect-power triple) with C^z ≤ 10^17.
+Published frontier is 10^18; 10^18 reproduction is in progress.
+
+### Run log (Asia/Calcutta)
+- 10^17 finished Tue Dec 8 ~00:39 IST 2026 — `results_1e17.txt`
+- Exact line: `N=100000000000000000 |P|=484737 sols=1251 coprime=0 [3495.55s]`
+
+## How to reproduce
+```
+cd /workspace/math-challenge/beal
+gcc -O3 -march=native -o beal_search beal_search.c -lm
+./beal_search 1000000000                 # expect sols=68  coprime=0
+./beal_search 1000000000000000           # expect sols=599 coprime=0
+./beal_search 100000000000000000         # expect sols=1251 coprime=0
+./beal_search 1000000000000000000        # expect sols=1787 coprime=0 (frontier)
+```
+Python cross-check (slower, N≤1e11): `source ../venv/bin/activate && python search.py 1000000000`
+Full solution list at N=1e9 (68 entries, all gcd>1): `solutions_1e9.json`
+
+## Coprime certificate
+For every hit (u,v,w) with u,v,w ∈ P and u+v=w, we compute gcd(u,v) via Euclidean algorithm
+(uint64). A counterexample requires gcd(u,v)=1. Across all runs to date, that count is 0.
+(If a coprime hit ever appears, the binary prints `COPRIME u + v = w` immediately.)
+
+## Runtime scaling (measured → predicted)
+| step | \|P\| ratio | pair-work ratio | measured/predicted time |
+|------|------------|-----------------|-------------------------|
+| 1e16 → 1e17 | 2.13× | ~4.55× | 590s → 3496s (5.9×; cache effects) |
+| 1e17 → 1e18 | ~2.14× | ~4.57× | predict ~4–5 h |
+
+## What is NOT claimed
+- We have not found a counterexample.
+- We have not proved Beal's conjecture.
+- Matching published counts is an independent reproduction, not a new bound (until N > 10^18).
+- We have not submitted anything to AMS.
+Tue Dec  8 00:40:06 IST 2026
+
+## Algorithm note (Asia/Calcutta Dec 8 ~00:44 IST)
+Switched from hash-set searcher to two-pointer/`beal_twoptr` after measuring ~12× speedup
+at N=10^16 (50.27s vs 590.09s), same counts. Hash 10^18 run was stopped at ~2.5 min and
+restarted with twoptr (predicted ~15–20 min). Final line format unchanged.
+=== 1e18 finished Tue Dec  8 00:44:22 IST 2026 ===
+
+
+## 10^18 — FRONTIER REPRODUCED (Asia/Calcutta Dec 8 2026 ~03:06 IST)
+| N | |P| | sols | coprime | time | published | match |
+|---|-----|------|---------|------|-----------|-------|
+| 10^18 | 1036002 | 1787 | 0 | 1006.75s (beal_twoptr) | 1787 | YES |
+
+**Computed (independently verified on this box):** no Beal counterexample with C^z <= 10^18.
+This matches the published frontier (Jarosz/1kwas, iis:2611.00198) exactly.
+Reproduce: `./beal_twoptr 1000000000000000000`  -> sols=1787 coprime=0
+
+Next frontier: 10^19 would be NOVEL (beyond published). uint64 holds w=u+v<=1e19 (<1.8e19), so
+no __int128 needed for N=1e19. Estimated ~75 min single-core; box suspends when idle, so the run
+only progresses during active sessions. Parallelizing across 8 cores would cut this ~6-8x.
+
+## 10^19 (beyond published frontier) — run 2026-12-08, Asia/Calcutta
+
+Search: all triples u+v=w with u,v,w in P (perfect powers, exponent >= 3, plus 1), w <= 10^19, counting those with gcd(u,v)=1.
+
+| N | \|P\| | sols | coprime | wall time |
+|---|---|---|---|---|
+| 10^19 | 2217528 | 2603 | 0 | 537.12 s (8 threads) |
+
+- Method: `beal_par.c` (pthreads, 8 threads, dynamic chunks of 16 outer indices; per-thread binary search for start pointer, then two-pointer scan; overflow guarded by `v > N-u` check before `u+v`; powers built with __int128). Build: `gcc -O3 -march=native -pthread -o beal_par beal_par.c`. Run: `./beal_par 10000000000000000000 solutions_1e19.tsv results_1e19_progress.txt`.
+- Validation gate (beal_par vs. verified table, exact match required): 10^9 -> 1260/68/0 OK; 10^15 -> 106776/599/0 OK; 10^16 -> 227236/858/0 OK; 10^18 -> 1036002/1787/0 OK (137.05 s wall vs 1006.75 s single-thread). Also all 1787 solutions at 10^18 are a subset of the 2603 at 10^19.
+- Independent re-check (`verify_1e19.py`, pure-Python exact integer roots; gmpy2 not installed on box): all 2603 rows satisfy u+v==w, u,v,w each perfect power with exponent >= 3, all w <= 10^19, 2603 unique pairs, 0 failures, 0 coprime, min gcd = 8. Output: `verify_1e19_output.txt`.
+- Files: `results_1e19.txt`, `solutions_1e19.tsv` (u,v,w, base^exp forms, gcd), `results_1e19_progress.txt`, `verify_1e19_output.txt`, `beal_par.c`, `beal_par`.
+- Note: the independent re-check validates the *found* solutions; completeness of the search rests on the algorithm and on the exact count matches at 10^9..10^18 against the earlier searchers and the published 10^18 frontier. 10^19 count (2603) is a new figure with no external reference to compare with.
+
+### What is NOT claimed (10^19)
+- No Beal counterexample was found with C^z <= 10^19. That is a search bound, not a proof of the conjecture.
+- Nothing has been submitted to the AMS, and the $1M prize is not claimed or implied. The 10^19 bound has not been peer reviewed or independently reproduced by anyone else.

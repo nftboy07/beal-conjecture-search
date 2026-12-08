@@ -1,0 +1,5 @@
+done_i=121680/1036002 (11.7%) sols_so_far~1022 elapsed=30s
+done_i=244224/1036002 (23.6%) sols_so_far~1348 elapsed=60s
+done_i=378128/1036002 (36.5%) sols_so_far~1547 elapsed=90s
+done_i=559456/1036002 (54.0%) sols_so_far~1708 elapsed=120s
+done_i=1036002/1036002 (100.0%) sols_so_far~1787 elapsed=137s

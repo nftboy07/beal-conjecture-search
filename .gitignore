@@ -1,0 +1,13 @@
+__pycache__/
+*.o
+*.pyc
+beal_par
+beal_par128
+beal_twoptr
+beal_search
+beal_search_progress
+*.pid
+.venv/
+venv/
+*.pdf
+*.html

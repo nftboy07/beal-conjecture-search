@@ -1,0 +1,95 @@
+/* Two-pointer membership: sequential scan, better cache than hash for large |P|. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <time.h>
+
+static uint64_t igcd(uint64_t a, uint64_t b) {
+    while (b) { uint64_t t = a % b; a = b; b = t; }
+    return a;
+}
+static uint64_t iroot_u64(uint64_t n, int e) {
+    if (n <= 1) return n;
+    uint64_t lo = 1, hi = n;
+    if (e >= 3) {
+        int bits = (64 + e - 1) / e;
+        if (bits < 63) { hi = 1ULL << bits; if (hi > n) hi = n; }
+    }
+    while (lo < hi) {
+        uint64_t mid = lo + (hi - lo + 1) / 2;
+        __int128 p = 1; int overflow = 0;
+        for (int i = 0; i < e; i++) { p *= mid; if (p > (__int128)n) { overflow = 1; break; } }
+        if (overflow) hi = mid - 1; else lo = mid;
+    }
+    return lo;
+}
+static int cmp_u64(const void *a, const void *b) {
+    uint64_t x = *(const uint64_t*)a, y = *(const uint64_t*)b;
+    return (x > y) - (x < y);
+}
+static uint64_t *build_powers(uint64_t N, size_t *out_n) {
+    size_t cap = 4096, n = 0;
+    uint64_t *P = malloc(cap * sizeof(uint64_t));
+    P[n++] = 1;
+    for (int e = 3; ; e++) {
+        uint64_t bmax = iroot_u64(N, e);
+        if (bmax < 2) break;
+        for (uint64_t b = 2; b <= bmax; b++) {
+            __int128 p = 1;
+            for (int i = 0; i < e; i++) p *= b;
+            if ((uint64_t)p > N) break;
+            if (n == cap) { cap *= 2; P = realloc(P, cap * sizeof(uint64_t)); }
+            P[n++] = (uint64_t)p;
+        }
+        if (e >= 60) break;
+        __int128 tw = 1; int ov = 0;
+        for (int i = 0; i < e; i++) { tw *= 2; if (tw > (__int128)N) { ov = 1; break; } }
+        if (ov) break;
+    }
+    qsort(P, n, sizeof(uint64_t), cmp_u64);
+    size_t m = 0;
+    for (size_t i = 0; i < n; i++) if (m == 0 || P[i] != P[m-1]) P[m++] = P[i];
+    *out_n = m;
+    return P;
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2) { fprintf(stderr, "usage: %s N\n", argv[0]); return 1; }
+    uint64_t N = strtoull(argv[1], NULL, 10);
+    clock_t t0 = clock();
+    size_t nP; uint64_t *P = build_powers(N, &nP);
+    uint64_t sols = 0, coprime = 0;
+    size_t step = nP / 20; if (!step) step = 1;
+    for (size_t i = 0; i < nP; i++) {
+        if (i % step == 0) {
+            fprintf(stderr, "progress %zu/%zu (%.0f%%) sols=%llu elapsed=%.0fs\n",
+                    i, nP, 100.0*i/nP, (unsigned long long)sols,
+                    (double)(clock()-t0)/CLOCKS_PER_SEC);
+            fflush(stderr);
+        }
+        uint64_t u = P[i];
+        size_t k = i;
+        while (k < nP && P[k] < 2 * u) k++;
+        for (size_t j = i; j < nP; j++) {
+            uint64_t v = P[j];
+            if (v > N - u) break;
+            uint64_t w = u + v;
+            while (k < nP && P[k] < w) k++;
+            if (k < nP && P[k] == w) {
+                sols++;
+                if (igcd(u, v) == 1) {
+                    coprime++;
+                    printf("COPRIME %llu + %llu = %llu\n",
+                           (unsigned long long)u, (unsigned long long)v, (unsigned long long)w);
+                }
+            }
+        }
+    }
+    double sec = (double)(clock() - t0) / CLOCKS_PER_SEC;
+    printf("N=%llu |P|=%zu sols=%llu coprime=%llu [%.2fs]\n",
+           (unsigned long long)N, nP, (unsigned long long)sols,
+           (unsigned long long)coprime, sec);
+    free(P);
+    return 0;
+}
