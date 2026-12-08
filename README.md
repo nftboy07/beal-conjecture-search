@@ -66,7 +66,7 @@ If a coprime hit is ever found, the searchers print `COPRIME u + v = w` immediat
 
 | File | Contents |
 |---|---|
-| `solutions_1e19.tsv` | All 2,603 solutions with w ≤ 10^19: u, v, w, power forms, gcd(u, v) |
+| `solutions_1e19.tsv` | 2,603 solutions (incomplete: misses the 2 with 2^61, see `sols128_1e19.tsv`) with w ≤ 10^19: u, v, w, power forms, gcd(u, v) |
 | `sols_1e18_gate.tsv` | 1,787 solutions at 10^18 (parallel validation gate) |
 | `sols_1000000000.tsv`, `sols_1000000000000000.tsv`, `sols_10000000000000000.tsv` | Solution lists at 10^9, 10^15, 10^16 |
 | `solutions_1e9.json`, `solutions_1e11.json` | Solution lists at 10^9 and 10^11 (JSON) |
