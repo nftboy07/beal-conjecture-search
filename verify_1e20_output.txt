@@ -1,0 +1,2 @@
+rows 3818 unique 3818 bad 0 coprime 0 max w 99960005999600010000 all<=bound True
+min gcd 8

@@ -97,3 +97,20 @@ Search: all triples u+v=w with u,v,w in P (perfect powers, exponent >= 3, plus 1
 - Cause: in `beal_par.c` / `beal_twoptr.c` (build_powers) the exponent loop has `if (e >= 60) break;` after exponent 60. So exponent 61 is never tried, and 2^61 is missed. 61 is prime, so no lower exponent produces it. (2^62 = 4^31 and 2^63 = 8^21 are generated via lower exponents, which is why |P| is short by only 1.)
 - Effect on coprime: none. Both extra solutions have u = v, so gcd = u = 2^60 / 2^61 > 1. `verify_1e19.py` on `sols128_1e19.tsv`: 2605 rows, 2605 unique, 0 bad, 0 coprime, min gcd 8 (`verify_1e19_output_128.txt`). "coprime = 0 for C^z <= 10^19" stands.
 - Corrected: 10^19 |P| = 2217529, sols = 2605, coprime = 0. The 10^18 counts (1036002 / 1787 / 0) are unaffected, because 2^61 > 10^18; `beal_par128` at 10^18 gives 1036002 / 1787 / 0.
+
+## 10^20 (further extension beyond published 10^18 frontier and our 10^19) — run 2026-12-08 IST
+
+| N | \|P\| | sols | coprime | wall time |
+|---|---|---|---|---|
+| 10^20 | 4752349 | 3818 | 0 | 3946.73 s (8 threads, `beal_par128`, unsigned __int128) |
+
+Program output (`results_1e20.txt`): `N=100000000000000000000 |P|=4752349 sols=3818 coprime=0 [3946.73s wall, 8 threads]`
+- Method: `beal_par128.c`, pthreads, 8 threads, dynamic chunks of 16 outer indices, two-pointer scan, all values `unsigned __int128`, overflow guarded by `v > N-u` before adding, exponent loop to e < 127 (so no missed high exponents like the 64-bit 2^61 bug).
+- Validation of beal_par128 before 10^20: 10^9 -> 1260/68/0; 10^18 -> 1036002/1787/0; 10^19 -> 2217529/2605/0 (the corrected count; see the correction note above).
+- Consistency: all 2605 solutions of 10^19 (`sols128_1e19.tsv`) appear in `solutions_1e20.tsv` (0 missing).
+- Independent re-check (`verify_bounded.py solutions_1e20.tsv 100000000000000000000`, pure-Python exact integer roots): 3818 rows, 3818 unique, 0 bad (each row: u+v==w and u,v,w perfect powers with exponent >= 3), all w <= 10^20, 0 coprime, min gcd 8. Output: `verify_1e20_output.txt`.
+- Files: `results_1e20.txt`, `results_1e20_progress.txt`, `solutions_1e20.tsv`, `verify_bounded.py`, `verify_1e20_output.txt`, `beal_par128.c`, `beal_par128`.
+
+### What is NOT claimed (10^20)
+- No Beal counterexample was found with C^z <= 10^20. This is a computational search bound, not a proof.
+- Nothing has been submitted to the AMS and the $1M prize is not claimed or implied. The bound is not peer reviewed or independently reproduced by anyone else. The re-check validates the found solutions; completeness rests on the algorithm and the gate matches at smaller bounds.

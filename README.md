@@ -19,6 +19,7 @@ exponent ≥ 3 (1 = 1^k counts as a perfect power), u + v = w, and gcd(u, v) = 1
 | 10^17 | 484,737 | 1,251 | 0 | 3495.55 s |
 | 10^18 (published frontier) | 1,036,002 | 1,787 | 0 | 1006.75 s (1 thread) / 137.05 s (8 threads) |
 | **10^19 (this work)** | **2,217,529** | **2,605** | **0** | 901.26 s wall, 8 threads (`beal_par128`); earlier 64-bit run: 537.12 s, incomplete |
+| **10^20 (this work)** | **4,752,349** | **3,818** | **0** | 3946.73 s wall, 8 threads (`beal_par128`, 128-bit) |
 
 - **Validation against the published frontier.** The counts for 10^15, 10^16, 10^17 and 10^18 match
   the published search of Jarosz/1kwas (isitsolved iis:2611.00198, 2026) exactly.
@@ -29,6 +30,11 @@ exponent ≥ 3 (1 = 1^k counts as a perfect power), u + v = w, and gcd(u, v) = 1
 - The re-check validates the solutions that were *found*. Completeness of the 10^19 count rests on
   the algorithm and on the exact matches at 10^9 … 10^18. 2,605 is a new figure with no external
   reference to compare against yet.
+
+- **10^20 (2026-12-08 IST).** `beal_par128` found |P| = 4,752,349, 3,818 solutions with w ≤ 10^20, **0 coprime**
+  (3946.73 s). The independent re-check (`verify_bounded.py solutions_1e20.tsv 100000000000000000000`) gives
+  3,818 rows, 3,818 unique, 0 bad, all w ≤ 10^20, 0 coprime, min gcd 8. All 2,605 solutions from 10^19 are
+  contained in the 10^20 list. This is a search bound, **not a proof**, and nothing was submitted to the AMS.
 
 Full log and certificates: [`RESULTS.md`](RESULTS.md). Approach notes: [`APPROACH.md`](APPROACH.md), [`NOTES.md`](NOTES.md).
 
