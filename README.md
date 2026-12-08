@@ -18,19 +18,25 @@ exponent ≥ 3 (1 = 1^k counts as a perfect power), u + v = w, and gcd(u, v) = 1
 | 10^16 | 227,236 | 858 | 0 | 590.09 s (hash) / 50.27 s (two-pointer) |
 | 10^17 | 484,737 | 1,251 | 0 | 3495.55 s |
 | 10^18 (published frontier) | 1,036,002 | 1,787 | 0 | 1006.75 s (1 thread) / 137.05 s (8 threads) |
-| **10^19 (this work)** | **2,217,528** | **2,603** | **0** | **537.12 s wall, 8 threads** |
+| **10^19 (this work)** | **2,217,529** | **2,605** | **0** | 901.26 s wall, 8 threads (`beal_par128`); earlier 64-bit run: 537.12 s, incomplete |
 
 - **Validation against the published frontier.** The counts for 10^15, 10^16, 10^17 and 10^18 match
   the published search of Jarosz/1kwas (isitsolved iis:2611.00198, 2026) exactly.
 - **Independent re-check of 10^19.** `verify_1e19.py` re-checks every row of `solutions_1e19.tsv`
-  with exact integer roots: all 2,603 rows satisfy u + v = w, each of u, v, w is a perfect power with
-  exponent ≥ 3, all w ≤ 10^19, 2,603 unique pairs, 0 bad rows, **0 coprime**, minimum gcd = 8.
+  with exact integer roots: all rows satisfy u + v = w, each of u, v, w is a perfect power with
+  exponent ≥ 3, all w ≤ 10^19, unique pairs, 0 bad rows, **0 coprime**, minimum gcd = 8.
   Output: `verify_1e19_output.txt`.
 - The re-check validates the solutions that were *found*. Completeness of the 10^19 count rests on
-  the algorithm and on the exact matches at 10^9 … 10^18. 2,603 is a new figure with no external
+  the algorithm and on the exact matches at 10^9 … 10^18. 2,605 is a new figure with no external
   reference to compare against yet.
 
 Full log and certificates: [`RESULTS.md`](RESULTS.md). Approach notes: [`APPROACH.md`](APPROACH.md), [`NOTES.md`](NOTES.md).
+
+> **Correction (2026-12-08 IST):** the 10^19 solution count is **2,605** (|P| = 2,217,529), not 2,603
+> (2,217,528). The 64-bit searchers `beal_par`/`beal_twoptr` stop their exponent loop after exponent 60
+> (`if (e >= 60) break;`), so they miss 2^61 = 2305843009213693952. The two missing solutions are
+> 2^60 + 2^60 = 2^61 and 2^61 + 2^61 = 2^62, both with u = v, so gcd > 1: **coprime = 0 is unaffected.**
+> The 128-bit searcher `beal_par128` finds them. Details in [`RESULTS.md`](RESULTS.md).
 
 ## Build and run
 
@@ -38,7 +44,8 @@ Full log and certificates: [`RESULTS.md`](RESULTS.md). Approach notes: [`APPROAC
 gcc -O3 -march=native -pthread -o beal_par beal_par.c
 ./beal_par 1000000000                                            # expect |P|=1260 sols=68 coprime=0
 ./beal_par 1000000000000000000                                   # expect |P|=1036002 sols=1787 coprime=0 (published frontier)
-./beal_par 10000000000000000000 solutions_1e19.tsv progress.txt   # expect |P|=2217528 sols=2603 coprime=0
+./beal_par 10000000000000000000 solutions_1e19.tsv progress.txt   # 64-bit beal_par MISSES 2^61: gives |P|=2217528 sols=2603
+./beal_par128 10000000000000000000 sols128_1e19.tsv progress.txt   # correct: |P|=2217529 sols=2605 coprime=0
 python3 verify_1e19.py solutions_1e19.tsv                        # independent re-check of the solution list
 ```
 

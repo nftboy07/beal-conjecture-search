@@ -79,7 +79,7 @@ Search: all triples u+v=w with u,v,w in P (perfect powers, exponent >= 3, plus 1
 
 | N | \|P\| | sols | coprime | wall time |
 |---|---|---|---|---|
-| 10^19 | 2217528 | 2603 | 0 | 537.12 s (8 threads) |
+| 10^19 | ~~2217528~~ → 2217529 | ~~2603~~ → 2605 | 0 | 537.12 s (8 threads, 64-bit, incomplete) / 901.26 s (beal_par128, corrected) |
 
 - Method: `beal_par.c` (pthreads, 8 threads, dynamic chunks of 16 outer indices; per-thread binary search for start pointer, then two-pointer scan; overflow guarded by `v > N-u` check before `u+v`; powers built with __int128). Build: `gcc -O3 -march=native -pthread -o beal_par beal_par.c`. Run: `./beal_par 10000000000000000000 solutions_1e19.tsv results_1e19_progress.txt`.
 - Validation gate (beal_par vs. verified table, exact match required): 10^9 -> 1260/68/0 OK; 10^15 -> 106776/599/0 OK; 10^16 -> 227236/858/0 OK; 10^18 -> 1036002/1787/0 OK (137.05 s wall vs 1006.75 s single-thread). Also all 1787 solutions at 10^18 are a subset of the 2603 at 10^19.
@@ -90,3 +90,10 @@ Search: all triples u+v=w with u,v,w in P (perfect powers, exponent >= 3, plus 1
 ### What is NOT claimed (10^19)
 - No Beal counterexample was found with C^z <= 10^19. That is a search bound, not a proof of the conjecture.
 - Nothing has been submitted to the AMS, and the $1M prize is not claimed or implied. The 10^19 bound has not been peer reviewed or independently reproduced by anyone else.
+
+### CORRECTION 2026-12-08 10:40 IST: 10^19 solution count is 2605, not 2603
+- The 128-bit searcher `beal_par128` re-ran 10^19 and found |P|=2217529, sols=2605, coprime=0 (901.26 s wall). File: `sols128_1e19.tsv`.
+- The two extra solutions are 2^60 + 2^60 = 2^61 and 2^61 + 2^61 = 2^62. The extra power is 2^61 = 2305843009213693952.
+- Cause: in `beal_par.c` / `beal_twoptr.c` (build_powers) the exponent loop has `if (e >= 60) break;` after exponent 60. So exponent 61 is never tried, and 2^61 is missed. 61 is prime, so no lower exponent produces it. (2^62 = 4^31 and 2^63 = 8^21 are generated via lower exponents, which is why |P| is short by only 1.)
+- Effect on coprime: none. Both extra solutions have u = v, so gcd = u = 2^60 / 2^61 > 1. `verify_1e19.py` on `sols128_1e19.tsv`: 2605 rows, 2605 unique, 0 bad, 0 coprime, min gcd 8 (`verify_1e19_output_128.txt`). "coprime = 0 for C^z <= 10^19" stands.
+- Corrected: 10^19 |P| = 2217529, sols = 2605, coprime = 0. The 10^18 counts (1036002 / 1787 / 0) are unaffected, because 2^61 > 10^18; `beal_par128` at 10^18 gives 1036002 / 1787 / 0.
